@@ -15,7 +15,6 @@ datasets:
   - Model weights: apache-2.0
 ---
 
-![GitHub Downloads (all assets, latest release)](https://img.shields.io/github/downloads/ZephyrStrike/EIM-Math-120M/latest/total)
 ![GitHub contributors](https://img.shields.io/github/contributors/ZephyrStrike/EIM-Math-120M?style=plastic&color=green)
 ![GitHub License](https://img.shields.io/github/license/ZephyrStrike/EIM-Math-120M?style=plastic)
 ![GitHub Issues](https://img.shields.io/github/issues/ZephyrStrike/EIM-Math-120M?style=plastic&color=red)
