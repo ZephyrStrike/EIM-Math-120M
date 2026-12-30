@@ -9,6 +9,10 @@ tags:
   - small-language-model
 datasets:
   - openai/gsm8k
+# license: other
+  - Code and notebooks: apache-2.0
+  - Data shards: other (Records carry different licenses, so no single label fits.)
+  - Model weights: apache-2.0
 ---
 
 # EIM-Math-120M
@@ -38,20 +42,26 @@ A fluent answer from this model is not proof that it is correct.
 
 ## Training data
 
-Planned mix for the 100M-token baseline. Token counts are estimates.
+About 115M tokens (estimated by sampling with the project tokenizer), 973,253 documents, with a 2% validation split.
 
-| Source | Share | License |
-|---|---:|---|
-| Common Pile: arXiv (math-filtered) | 35% | Per document (CC BY, CC BY-SA, CC0, public domain) |
-| Common Pile: Wikimedia | 25% | Per document |
-| Common Pile: openly licensed code | 15% | Per document |
-| DeepMind Mathematics | 20% | Apache-2.0 |
-| Mathlib | 4% | Apache-2.0 |
-| GSM8K (train split only) | 1% | MIT |
+| Source | Documents | Tokens | License |
+|---|---:|---:|---|
+| Common Pile: arXiv (math-filtered) | 1,899 | 35.8M | Per document (CC BY, CC BY-SA, CC0, public domain) |
+| Common Pile: Wikimedia (articles) | 41,715 | 26.2M | Per document (mainly CC BY-SA) |
+| Common Pile: Python code | 12,332 | 24.2M | Per document (permissive, e.g. MIT, Apache-2.0, BSD) |
+| DeepMind Mathematics | 908,475 | 23.0M | Apache-2.0 |
+| Mathlib | 1,359 | 5.2M | Apache-2.0 |
+| GSM8K (train split only) | 7,473 | 1.0M | MIT |
 
-Every record carries its source and license. GSM8K test data and the DeepMind interpolation and extrapolation sets are held out. OpenWebMath is excluded because the rights to its underlying web pages are unresolved.
+GSM8K test data and the DeepMind interpolation and extrapolation sets are held out. OpenWebMath is excluded.
 
-Some documents may carry share-alike terms. This table is not legal advice.
+### Data shards and licensing
+
+Each Parquet record has `id`, `source`, `license`, `origin`, `split`, `text` and, where the source provides it, `attribution` (JSON).
+
+**The shards are not covered by a single license.** Each record keeps its own license, including its attribution, notice and share-alike terms. The project's code license does not replace them. License labels come from the upstream datasets and may contain errors.
+
+To report a licensing problem or request removal, open an issue with the record `id`.
 
 ## Chat format
 
@@ -68,9 +78,10 @@ Intended for the fine-tuned release (ChatML):
 
 - [x] Transformer implementation and parameter-count test
 - [x] Training step and checkpoint resume (CPU, small configuration)
-- [ ] Full dataset build and manifest
-- [ ] Tokenizer trained on the full corpus
-- [ ] Data loader and full training loop
+- [x] Full dataset build and manifest
+- [x] Tokenizer trained on the full corpus
+- [x] Data loader and training loop (tested on a tiny CPU model)
+- [ ] Full-size training verified on GPU
 - [ ] Pretraining (100M tokens)
 - [ ] Chat fine-tuning
 - [ ] Evaluation
@@ -84,7 +95,8 @@ pip install torch sympy pytest
 python -m pytest
 ```
 
-To build the data, run `eim_data_build.ipynb` on Kaggle with Internet enabled. Start with `SCALE = 0.01`.
+1. Build the data with `eim_data_build.ipynb` on Kaggle (Internet on). Try `SCALE = 0.01` first.
+2. Train with `eim_pretrain.ipynb` on a GPU. Benchmark with `MAX_STEPS = 10`, then set it to 0.
 
 ## Evaluation
 
@@ -97,7 +109,7 @@ To build the data, run `eim_data_build.ipynb` on Kaggle with Internet enabled. S
 
 ## Limitations
 
-- A 120M-parameter model trained on about 100M tokens is a systems baseline. Expect frequent reasoning and arithmetic errors.
+- A 120M-parameter model trained on about 115M tokens is a systems baseline. Expect frequent reasoning and arithmetic errors.
 - English only in the current data plan.
 - Not suitable for safety-critical, engineering sign-off or other high-stakes use.
 - Outputs should be checked independently.
